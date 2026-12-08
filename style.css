@@ -1,135 +1,153 @@
+/*
+  VOICE   静謐。言葉は少なく、余白が主役
+  IDEA    張られた一枚の布。下へ送るほど、針が通っていく
+  PICTURE 縦書きの名と、ランダムに散る並縫いの糸目
+  COLOUR  ベタ一色の生成り、墨の文字、えんじの糸一色
+  LAYOUT  名だけが中央に立ち、英名とメニューは後から左に添う
+*/
 :root {
-  --ground: #f4f1ea;   /* 生成りの布 */
-  --ink: #3b3a36;      /* 墨に近い糸 */
-  --faint: #9a958a;
-  --thread: #8c4a3c;   /* 一色だけの糸 */
+  --ground: #ece7dd;
+  --ink: #34322e;
+  --faint: #8f897d;
+  --thread: #8c4a3c;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-
-html, body { height: 100%; }
 
 body {
   background: var(--ground);
   color: var(--ink);
   font-family: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
-  font-weight: 400;
   -webkit-font-smoothing: antialiased;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  /* ごく薄い布目 */
-  background-image:
-    repeating-linear-gradient(0deg, rgba(0,0,0,.012) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0,0,0,.012) 0 1px, transparent 1px 3px);
+  overflow-x: clip;
 }
 
-.top {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 12vh 24px 8vh;
-  text-align: center;
+.runway { height: 320vh; }
+
+.stage {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100lvh;
 }
 
-.motif { margin-bottom: 7vh; }
-.motif svg { width: clamp(120px, 18vw, 180px); height: auto; overflow: visible; }
+.cloth {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 
-.stitch {
-  fill: none;
+.cloth line {
   stroke: var(--thread);
-  stroke-width: 1.4;
+  stroke-width: 1.5;
   stroke-linecap: round;
-  stroke-dasharray: 5 6;          /* 並縫い */
-  transform: rotate(-90deg);
-  transform-origin: 100px 100px;
-  animation: sew 9s cubic-bezier(.45,.05,.35,1) .6s both;
-  mask: conic-gradient(#000 var(--p), transparent 0);
-  -webkit-mask: conic-gradient(#000 var(--p), transparent 0);
-}
-
-.thread {
-  stroke: var(--thread);
-  stroke-width: .7;
   opacity: 0;
-  animation: appear 3s ease 9.4s forwards;
+  transition: opacity 1.2s ease;
 }
+.cloth line.on { opacity: .8; }
 
-@property --p {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 0%;
+.center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
-
-@keyframes sew { from { --p: 0%; } to { --p: 100%; } }
-@keyframes appear { to { opacity: .55; } }
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .name {
+  writing-mode: vertical-rl;
   font-weight: 400;
-  font-size: clamp(22px, 2.6vw, 30px);
-  letter-spacing: .5em;
-  margin-right: -.5em;           /* 字間の分だけ中心を補正 */
-  animation: rise 2.4s ease 1.2s both;
+  font-size: clamp(24px, 2.8vw, 34px);
+  letter-spacing: .55em;
+  margin-bottom: -.55em;           /* 字間の分だけ中心を補正 */
+  line-height: 1;
+  animation: rise 3s ease .4s both;
 }
 
+/* 英名：名のすぐ左、足元にそろえる */
 .name-en {
-  margin-top: 1.1em;
+  position: absolute;
+  right: calc(100% + clamp(14px, 1.6vw, 22px));
+  bottom: 0;
+  writing-mode: vertical-rl;
   font-family: "Cormorant Garamond", "Times New Roman", serif;
   font-style: italic;
   font-weight: 300;
-  font-size: clamp(15px, 1.4vw, 18px);
-  letter-spacing: .28em;
-  margin-right: -.28em;
+  font-size: clamp(14px, 1.3vw, 17px);
+  letter-spacing: .3em;
+  line-height: 1;
   color: var(--faint);
-  animation: rise 2.4s ease 1.6s both;
+  white-space: nowrap;
 }
 
-.role {
-  margin-top: 1.6em;
-  font-size: 12px;
-  letter-spacing: .6em;
-  margin-right: -.6em;
-  color: var(--faint);
-  animation: rise 2.4s ease 2s both;
-}
-
+/* メニュー：さらに左へ、縦書きで並ぶ */
 .nav {
-  margin-top: 12vh;
+  position: absolute;
+  right: calc(100% + clamp(64px, 11vw, 170px));
+  top: 0;
   display: flex;
-  gap: clamp(28px, 5vw, 56px);
-  animation: rise 2.4s ease 3s both;
+  flex-direction: row-reverse;
+  gap: clamp(20px, 2.6vw, 34px);
 }
 
 .nav a {
+  writing-mode: vertical-rl;
   color: var(--faint);
   text-decoration: none;
-  font-size: 13px;
-  letter-spacing: .3em;
-  margin-right: -.3em;
-  padding-bottom: 6px;
-  background: linear-gradient(var(--thread), var(--thread)) center bottom / 0 1px no-repeat;
+  font-size: 14px;
+  letter-spacing: .5em;
+  line-height: 1;
+  padding: 6px 4px;
+  background: linear-gradient(var(--thread), var(--thread)) right top / 1px 0 no-repeat;
   transition: color .8s ease, background-size .8s ease;
 }
 
 .nav a:hover,
 .nav a:focus-visible {
   color: var(--ink);
-  background-size: 100% 1px;
+  background-size: 1px 100%;
   outline: none;
 }
 
-.foot {
-  padding: 0 0 32px;
-  text-align: center;
-  font-size: 10px;
-  letter-spacing: .3em;
-  color: var(--faint);
-  opacity: .7;
+.reveal {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 1.8s ease, transform 1.8s ease, visibility 0s linear 1.8s;
+}
+.opened .reveal {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 1.8s ease, transform 1.8s ease, visibility 0s;
+}
+.opened .nav { transition-delay: .5s; }
+
+/* 下へ、の合図：一本の短い縫い目 */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 5vh;
+  width: 1px;
+  height: 40px;
+  background: repeating-linear-gradient(var(--thread) 0 6px, transparent 6px 11px);
+  opacity: .5;
+  animation: rise 3s ease 2.4s both;
+  transition: opacity 1s ease;
+}
+.moved .hint { opacity: 0; }
+
+@keyframes rise { from { opacity: 0; } }
+
+@media (max-width: 600px) {
+  .nav { right: calc(100% + 44px); gap: 10px; }
+  .nav a { font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; }
+  *, *::before, *::after {
+    animation-duration: .01s !important;
+    animation-delay: 0s !important;
+    transition-duration: .01s !important;
+  }
 }

@@ -4,35 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>そのかたち its form ｜ 刺繍</title>
-<meta name="claude:search" content="刺繍作家「そのかたち（its form）」のウェブサイトのトップページ。生成りの布地のような背景の中央で、一本の糸が並縫いで円を描き、名前と作品・紹介・展示・連絡のメニューが静かに浮かび上がる。余白の多い、静かなポートフォリオサイト。">
+<meta name="claude:search" content="刺繍作家「そのかたち（its form）」のウェブサイトのトップページ。一色のベタ塗りの背景に縦書きの名前だけが置かれ、スクロールすると画面のあちこちにランダムな並縫いの糸目が現れ、英語名と作品・紹介・展示・連絡のメニューが浮かび上がる。余白の多い、静かなポートフォリオサイト。">
 <meta name="description" content="刺繍作家 そのかたち（its form）のウェブサイト">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300&family=Shippori+Mincho:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="top">
-    <figure class="motif" aria-hidden="true">
-      <svg viewBox="0 0 200 200" width="200" height="200">
-        <!-- 一本の糸がひと針ずつ円をかたちづくる -->
-        <circle class="stitch" cx="100" cy="100" r="62" />
-        <line class="thread" x1="100" y1="38" x2="100" y2="4" />
-      </svg>
-    </figure>
+  <div class="stage">
+    <svg class="cloth" aria-hidden="true"></svg>
 
-    <h1 class="name">そのかたち</h1>
-    <p class="name-en" lang="en">its form</p>
-    <p class="role">刺繍</p>
+    <main class="center">
+      <h1 class="name">そのかたち</h1>
+      <p class="name-en reveal" lang="en">its form</p>
 
-    <nav class="nav" aria-label="サイト内">
-      <a href="#works">作品</a>
-      <a href="#about">紹介</a>
-      <a href="#news">展示</a>
-      <a href="#contact">連絡</a>
-    </nav>
-  </main>
+      <nav class="nav reveal" aria-label="サイト内">
+        <a href="#works">作品</a>
+        <a href="#about">紹介</a>
+        <a href="#news">展示</a>
+        <a href="#contact">連絡</a>
+      </nav>
+    </main>
 
-  <footer class="foot">&copy; そのかたち <span lang="en">its form</span></footer>
+    <span class="hint" aria-hidden="true"></span>
+  </div>
+
+  <div class="runway" aria-hidden="true"></div>
+
+  <script>
+  {
+    const svg = document.querySelector('.cloth');
+    const name = document.querySelector('.name');
+    const root = document.documentElement;
+    const NS = 'http://www.w3.org/2000/svg';
+    let stitches = [];   // threshold 順に並べた糸目
+    let shown = 0;
+
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    function build() {
+      const W = innerWidth, H = innerHeight;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.textContent = '';
+      stitches = [];
+      shown = 0;
+
+      // 名前・英名・メニューのまわりには糸を通さない
+      const rs = [name, ...document.querySelectorAll('.name-en, .nav')].map(e => e.getBoundingClientRect());
+      const r = {
+        left: Math.min(...rs.map(q => q.left)), right: Math.max(...rs.map(q => q.right)),
+        top: Math.min(...rs.map(q => q.top)), bottom: Math.max(...rs.map(q => q.bottom))
+      };
+      const pad = W < 600 ? 28 : Math.max(48, W * 0.05);
+      const keep = { l: r.left - pad, r: r.right + pad, t: r.top - pad, b: r.bottom + pad };
+      const inKeep = (x, y) => x > keep.l && x < keep.r && y > keep.t && y < keep.b;
+
+      const threads = Math.round(Math.min(14, Math.max(6, (W * H) / 120000)));
+      const step = W < 600 ? 11 : 13;           // 針目＋間
+      const len = step * 0.55;
+
+      for (let k = 0; k < threads; k++) {
+        let x = rnd(0, W), y = rnd(0, H);
+        let a = rnd(0, Math.PI * 2);
+        let bend = rnd(-0.03, 0.03);
+        const n = Math.round(rnd(14, 46));
+        const t0 = rnd(0, 0.5);
+        const dur = rnd(0.12, 0.3);
+        for (let i = 0; i < n; i++) {
+          bend = Math.max(-0.06, Math.min(0.06, bend + rnd(-0.012, 0.012)));
+          a += bend;
+          const nx = x + Math.cos(a) * step, ny = y + Math.sin(a) * step;
+          const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+          if (!inKeep(x, y) && !inKeep(ex, ey)) {
+            const l = document.createElementNS(NS, 'line');
+            l.setAttribute('x1', x.toFixed(1)); l.setAttribute('y1', y.toFixed(1));
+            l.setAttribute('x2', ex.toFixed(1)); l.setAttribute('y2', ey.toFixed(1));
+            svg.appendChild(l);
+            stitches.push({ el: l, t: t0 + dur * (i / n) });
+          }
+          x = nx; y = ny;
+        }
+      }
+      stitches.sort((p, q) => p.t - q.t);
+      update();
+    }
+
+    function progress() {
+      const max = root.scrollHeight - innerHeight;
+      return max > 0 ? Math.min(1, scrollY / (max * 0.85)) : 1;
+    }
+
+    function update() {
+      const p = progress();
+      let target = 0;
+      while (target < stitches.length && stitches[target].t <= p) target++;
+      for (let i = shown; i < target; i++) stitches[i].el.classList.add('on');
+      for (let i = target; i < shown; i++) stitches[i].el.classList.remove('on');
+      shown = target;
+      document.body.classList.toggle('opened', p > 0.55);
+      document.body.classList.toggle('moved', scrollY > 8);
+    }
+
+    let tick = false;
+    addEventListener('scroll', () => {
+      if (tick) return;
+      tick = true;
+      requestAnimationFrame(() => { tick = false; update(); });
+    }, { passive: true });
+
+    let lastW = innerWidth;
+    const ro = new ResizeObserver(() => {
+      // スマホのアドレスバー伸縮では作り直さない
+      if (Math.abs(innerWidth - lastW) < 2 && stitches.length) return;
+      lastW = innerWidth;
+      build();
+    });
+    ro.observe(document.body);
+
+    document.fonts.ready.then(build);
+  }
+  </script>
 </body>
 </html>
