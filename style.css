@@ -75,6 +75,18 @@ body {
   animation: rise 2.4s ease 1.2s both;
 }
 
+.name-en {
+  margin-top: 1.1em;
+  font-family: "Cormorant Garamond", "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(15px, 1.4vw, 18px);
+  letter-spacing: .28em;
+  margin-right: -.28em;
+  color: var(--faint);
+  animation: rise 2.4s ease 1.6s both;
+}
+
 .role {
   margin-top: 1.6em;
   font-size: 12px;
