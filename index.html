@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>そのかたち its form ｜ 刺繍</title>
-<meta name="claude:search" content="刺繍作家「そのかたち（its form）」のウェブサイトのトップページ。一色のベタ塗りの背景に縦書きの名前だけが置かれ、スクロールすると画面のあちこちにランダムな並縫いの糸目が現れ、英語名と作品・紹介・展示・連絡のメニューが浮かび上がる。余白の多い、静かなポートフォリオサイト。">
+<meta name="claude:search" content="刺繍作家「そのかたち（its form）」のウェブサイトのトップページ。一色のベタ塗りの背景に縦書きの名前だけが置かれ、スクロールすると画面のあちこちに一本の並縫いの糸がゆるやかな曲線を描いて縫い進み、英語名と作品・紹介・展示・連絡のメニューが浮かび上がる。余白の多い、静かなポートフォリオサイト。">
 <meta name="description" content="刺繍作家 そのかたち（its form）のウェブサイト">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,31 +60,51 @@
       const keep = { l: r.left - pad, r: r.right + pad, t: r.top - pad, b: r.bottom + pad };
       const inKeep = (x, y) => x > keep.l && x < keep.r && y > keep.t && y < keep.b;
 
-      const threads = Math.round(Math.min(14, Math.max(6, (W * H) / 120000)));
+      // 一本の糸が、ゆるやかな曲線で布の上をさまよう
       const step = W < 600 ? 11 : 13;           // 針目＋間
       const len = step * 0.55;
+      const n = Math.round((W + H) * 2.4 / step);
+      const m = Math.min(W, H) * 0.08;          // 縁からの余白
+      const cx = (keep.l + keep.r) / 2, cy = (keep.t + keep.b) / 2;
+      const turn = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
-      for (let k = 0; k < threads; k++) {
-        let x = rnd(0, W), y = rnd(0, H);
-        let a = rnd(0, Math.PI * 2);
-        let bend = rnd(-0.03, 0.03);
-        const n = Math.round(rnd(14, 46));
-        const t0 = rnd(0, 0.5);
-        const dur = rnd(0.12, 0.3);
-        for (let i = 0; i < n; i++) {
-          bend = Math.max(-0.06, Math.min(0.06, bend + rnd(-0.012, 0.012)));
-          a += bend;
-          const nx = x + Math.cos(a) * step, ny = y + Math.sin(a) * step;
-          const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
-          if (!inKeep(x, y) && !inKeep(ex, ey)) {
-            const l = document.createElementNS(NS, 'line');
-            l.setAttribute('x1', x.toFixed(1)); l.setAttribute('y1', y.toFixed(1));
-            l.setAttribute('x2', ex.toFixed(1)); l.setAttribute('y2', ey.toFixed(1));
-            svg.appendChild(l);
-            stitches.push({ el: l, t: t0 + dur * (i / n) });
-          }
-          x = nx; y = ny;
+      // 縁のどこかから入る
+      const side = Math.floor(rnd(0, 4));
+      let x = side === 0 ? rnd(0, W) : side === 1 ? W : side === 2 ? rnd(0, W) : 0;
+      let y = side === 0 ? 0 : side === 1 ? rnd(0, H) : side === 2 ? H : rnd(0, H);
+      let a = Math.atan2(H / 2 - y, W / 2 - x) + rnd(-0.6, 0.6);
+      let bend = 0;
+
+      for (let i = 0; i < n; i++) {
+        // 曲がり具合そのものがゆっくり揺れる
+        bend = Math.max(-0.018, Math.min(0.018, bend * 0.985 + rnd(-0.0016, 0.0016)));
+        a += bend;
+
+        // 縁に近づいたら、内側へそっと向き直る
+        if (x < m || x > W - m || y < m || y > H - m) {
+          a += turn(a, Math.atan2(H / 2 - y, W / 2 - x)) * 0.05;
         }
+        // 名前とメニューに近づきそうなら、手前からよけて回り込む
+        const ox = (keep.r - keep.l) / 2 + pad * 2, oy = (keep.b - keep.t) / 2 + pad * 2;
+        for (const look of [3, 8, 16]) {
+          const fx = x + Math.cos(a) * step * look - cx, fy = y + Math.sin(a) * step * look - cy;
+          if (Math.abs(fx) < ox && Math.abs(fy) < oy) {
+            const away = Math.atan2(y - cy, x - cx);
+            a += Math.sign(turn(a, away)) * Math.min(0.09, 0.5 / look);
+            break;
+          }
+        }
+
+        const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+        if (!inKeep(x, y) && !inKeep(ex, ey)) {
+          const l = document.createElementNS(NS, 'line');
+          l.setAttribute('x1', x.toFixed(1)); l.setAttribute('y1', y.toFixed(1));
+          l.setAttribute('x2', ex.toFixed(1)); l.setAttribute('y2', ey.toFixed(1));
+          svg.appendChild(l);
+          stitches.push({ el: l, t: 0.9 * i / n });
+        }
+        x += Math.cos(a) * step;
+        y += Math.sin(a) * step;
       }
       stitches.sort((p, q) => p.t - q.t);
       update();
