@@ -1,0 +1,123 @@
+:root {
+  --ground: #f4f1ea;   /* 生成りの布 */
+  --ink: #3b3a36;      /* 墨に近い糸 */
+  --faint: #9a958a;
+  --thread: #8c4a3c;   /* 一色だけの糸 */
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  /* ごく薄い布目 */
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.012) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.012) 0 1px, transparent 1px 3px);
+}
+
+.top {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12vh 24px 8vh;
+  text-align: center;
+}
+
+.motif { margin-bottom: 7vh; }
+.motif svg { width: clamp(120px, 18vw, 180px); height: auto; overflow: visible; }
+
+.stitch {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 5 6;          /* 並縫い */
+  transform: rotate(-90deg);
+  transform-origin: 100px 100px;
+  animation: sew 9s cubic-bezier(.45,.05,.35,1) .6s both;
+  mask: conic-gradient(#000 var(--p), transparent 0);
+  -webkit-mask: conic-gradient(#000 var(--p), transparent 0);
+}
+
+.thread {
+  stroke: var(--thread);
+  stroke-width: .7;
+  opacity: 0;
+  animation: appear 3s ease 9.4s forwards;
+}
+
+@property --p {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@keyframes sew { from { --p: 0%; } to { --p: 100%; } }
+@keyframes appear { to { opacity: .55; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.name {
+  font-weight: 400;
+  font-size: clamp(22px, 2.6vw, 30px);
+  letter-spacing: .5em;
+  margin-right: -.5em;           /* 字間の分だけ中心を補正 */
+  animation: rise 2.4s ease 1.2s both;
+}
+
+.role {
+  margin-top: 1.6em;
+  font-size: 12px;
+  letter-spacing: .6em;
+  margin-right: -.6em;
+  color: var(--faint);
+  animation: rise 2.4s ease 2s both;
+}
+
+.nav {
+  margin-top: 12vh;
+  display: flex;
+  gap: clamp(28px, 5vw, 56px);
+  animation: rise 2.4s ease 3s both;
+}
+
+.nav a {
+  color: var(--faint);
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: .3em;
+  margin-right: -.3em;
+  padding-bottom: 6px;
+  background: linear-gradient(var(--thread), var(--thread)) center bottom / 0 1px no-repeat;
+  transition: color .8s ease, background-size .8s ease;
+}
+
+.nav a:hover,
+.nav a:focus-visible {
+  color: var(--ink);
+  background-size: 100% 1px;
+  outline: none;
+}
+
+.foot {
+  padding: 0 0 32px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: .3em;
+  color: var(--faint);
+  opacity: .7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; }
+}
